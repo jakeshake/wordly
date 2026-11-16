@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <Container version="2">
+  <Deprecated>true</Deprecated>
   <Name>Wordly</Name>
   <Repository>ghcr.io/jakeshake/wordly:latest</Repository>
   <Registry>https://github.com/jakeshake/wordly/pkgs/container/wordly</Registry>
