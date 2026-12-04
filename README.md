@@ -178,7 +178,7 @@ To add one for a theme that doesn't have it yet: drop the image in this folder, 
 
 ## Unraid
 
-Wordly is listed in Unraid's Community Applications (search for **Wordly** in the Apps tab). The template lives in [`templates/wordly.xml`](templates/wordly.xml).
+Wordly is listed in Unraid's Community Applications (search for **Wordly** in the Apps tab). The template lives in [jakeshake/unraid-templates](https://github.com/jakeshake/unraid-templates/blob/main/wordly.xml).
 
 ## Versions
 
