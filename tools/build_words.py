@@ -16,7 +16,8 @@ which words the NYT accepted, and - since every word that fit a puzzle's
 letters but isn't in its answer list was turned down - which it rejected.
 Each word takes its most recent NYT verdict. Words the NYT has never had a
 chance to judge fall back to our own list (common words, well-known
-dictionary words, inflections). Petitions override everything.
+dictionary words, inflections) plus the adjective list (bee-adjectives.txt).
+Petitions override everything.
 
 Sources:
   NYT Spelling Bee answer archives on GitHub (cloned automatically):
@@ -50,6 +51,7 @@ CACHE = os.path.join(ROOT, "tools", ".cache")
 ENABLE_URL = "https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt"
 SCOWL_URL = "https://downloads.sourceforge.net/project/wordlist/SCOWL/2020.12.07/scowl-2020.12.07.tar.gz"
 PETITIONS = os.path.join(ROOT, "tools", "bee-petitions.txt")
+ADJECTIVES = os.path.join(ROOT, "tools", "bee-adjectives.txt")
 NYT_ARCHIVES = [
     "tedmiston/spelling-bee-answers",
     "philshem/scrape_bee",
@@ -240,6 +242,12 @@ def read_petitions():
     return add, remove
 
 
+def read_adjectives():
+    """tools/bee-adjectives.txt: adjective forms to accept, one per line."""
+    with open(ADJECTIVES) as fh:
+        return {w for w in (line.split("#", 1)[0].strip().lower() for line in fh) if w}
+
+
 def main():
     enable = [w for w in fetch(ENABLE_URL, "enable1.txt") if re.fullmatch(r"[a-z]+", w)]
     base_blocked = set(fetch(BLOCK_URL, "blocklist.txt")) - ALLOW
@@ -277,7 +285,8 @@ def main():
     # NYT history: most recent verdict wins.
     puzzles, nyt_extra = nyt_history()
     nyt_answers = {a for _, _, ans in puzzles.values() for a in ans}
-    pool = candidate_set | ours | nyt_answers | nyt_extra
+    adjectives = read_adjectives()
+    pool = candidate_set | ours | nyt_answers | nyt_extra | adjectives
     verdict = nyt_verdicts(puzzles, pool)
     nyt_ok = {w for w, ok in verdict.items() if ok}
     untested = {w for w in (ours | nyt_extra) if w not in verdict}
@@ -289,6 +298,10 @@ def main():
     # words the NYT hasn't judged still have to clear them.
     answers = {w for w in nyt_ok if playable(w) and w not in NEVER_ACCEPT}
     answers |= {w for w in untested if playable(w) and w not in blocked}
+    answers |= {
+        w for w in adjectives
+        if playable(w) and w not in blocked and verdict.get(w) is not False
+    }
     petition_add, petition_remove = read_petitions()
     for w in sorted(petition_add):
         if not playable(w) or w in NEVER_ACCEPT:
